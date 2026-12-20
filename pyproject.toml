@@ -1,0 +1,46 @@
+[project]
+# Fixed name: uv.lock records it and is committed as generated. The service name lives in
+# app/service.py.
+name = "app"
+version = "0.1.0"
+description = "inventory-api"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "alembic>=1.20,<2",
+  "certifi>=2026.11.20",
+  "fastapi>=0.168",
+  "prometheus-client>=0.27",
+  "psycopg[binary]>=3.3,<4",
+  "pydantic-settings>=2.16,<3",
+  "pyjwt[crypto]>=2.15,<3",
+  "sqlalchemy>=2.1,<3",
+  "uvicorn>=0.58",
+]
+
+[dependency-groups]
+dev = [
+  "httpx2>=2.18",
+  "pytest>=9.2",
+  "ruff>=0.17",
+]
+
+# An application, not a library: uv installs the dependencies only, the code runs from ./app.
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q --strict-markers"
+filterwarnings = ["error"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "UP", "B", "SIM", "S", "RUF", "PT", "ASYNC", "FAST"]
+ignore = ["S101"] # assert is fine in tests
+
+[tool.ruff.lint.per-file-ignores]
+"migrations/versions/*.py" = ["E501"]

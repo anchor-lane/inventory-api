@@ -1,0 +1,131 @@
+# Argo Rollouts canary (service contract, "Kubernetes"; ADR 0012). Same pod template a
+# Deployment would have; the HPA scales this Rollout. Steps come from .Values.rollout.
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: {{ include "service.name" . }}
+  labels:
+    {{- include "service.labels" . | nindent 4 }}
+spec:
+  {{- if not .Values.autoscaling.enabled }}
+  replicas: {{ .Values.autoscaling.minReplicas }}
+  {{- end }}
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      {{- include "service.selectorLabels" . | nindent 6 }}
+  strategy:
+    canary:
+      # No traffic router: the Service balances over stable and canary pods, so the weight is
+      # the share of replicas running the new version.
+      steps:
+        - setWeight: {{ include "service.canaryWeight" . }}
+        {{- with .Values.rollout.pause }}
+        - pause: { duration: {{ . | quote }} }
+        {{- end }}
+        {{- with .Values.rollout.analysis }}
+        {{- if .enabled }}
+        # Platform-owned ClusterAnalysisTemplate: 5xx ratio and p95 latency of the canary pods
+        # from the contract metrics. A failure aborts the rollout and scales stable back up.
+        - analysis:
+            templates:
+              - templateName: {{ required "rollout.analysis.template is required" .template }}
+                clusterScope: true
+            args:
+              - name: service-name
+                value: {{ include "service.name" $ }}
+              - name: namespace
+                valueFrom:
+                  fieldRef:
+                    fieldPath: metadata.namespace
+              - name: canary-hash
+                valueFrom:
+                  podTemplateHashValue: Latest
+              {{- range $name, $value := omit (.args | default dict) "service-name" "namespace" "canary-hash" }}
+              - name: {{ $name }}
+                value: {{ $value | toString | quote }}
+              {{- end }}
+        {{- end }}
+        {{- end }}
+        # After the last step the new version is promoted to 100 % and the old one scaled down.
+  template:
+    metadata:
+      labels:
+        {{- include "service.labels" . | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      {{- if .Values.database.enabled }}
+      initContainers:
+        # Applies pending Alembic migrations. Concurrent replicas are safe: migrations/env.py
+        # takes a PostgreSQL advisory lock. Fails (and is retried) until the database accepts
+        # connections.
+        - name: migrate
+          image: {{ include "service.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["python", "-m", "alembic", "upgrade", "head"]
+          env:
+            {{- include "service.databaseEnv" . | nindent 12 }}
+            - name: LOG_LEVEL
+              value: {{ .Values.logLevel | quote }}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          securityContext:
+            {{- include "service.containerSecurityContext" . | nindent 12 }}
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+      {{- end }}
+      containers:
+        - name: app
+          image: {{ include "service.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          env:
+            - name: PORT
+              value: "8080"
+            - name: LOG_LEVEL
+              value: {{ .Values.logLevel | quote }}
+            - name: OIDC_ISSUER_URL
+              value: {{ required "oidc.issuerUrl is required" .Values.oidc.issuerUrl | quote }}
+            - name: OIDC_AUDIENCE
+              value: {{ required "oidc.audience is required" .Values.oidc.audience | quote }}
+            # Trust the platform CA (ConfigMap forge-ca from trust-manager) for JWKS calls;
+            # app/tls.py adds it to the public CAs.
+            - name: SSL_CERT_FILE
+              value: /etc/forge-ca/ca.crt
+            {{- include "service.databaseEnv" . | nindent 12 }}
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 20
+            timeoutSeconds: 2
+          readinessProbe:
+            httpGet: { path: /readyz, port: http }
+            periodSeconds: 10
+            timeoutSeconds: 3
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          securityContext:
+            {{- include "service.containerSecurityContext" . | nindent 12 }}
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+            - { name: forge-ca, mountPath: /etc/forge-ca, readOnly: true }
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        - name: forge-ca
+          configMap:
+            name: forge-ca
+            optional: true

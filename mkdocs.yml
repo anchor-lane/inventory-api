@@ -1,0 +1,6 @@
+site_name: inventory-api
+site_description: "inventory-api"
+nav:
+  - Overview: index.md
+plugins:
+  - techdocs-core

@@ -1,0 +1,26 @@
+# Opens (or updates) the pull request that promotes this service to prod in
+# dev-forge-tiger/forge-gitops (ADR 0012). Merging that pull request is the release.
+# Run it from the Actions tab: "promote" > Run workflow.
+name: promote
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Image tag (git SHA) to promote; empty = the tag running in dev
+        required: false
+        type: string
+        default: ""
+
+jobs:
+  promote:
+    uses: MohitSG96/forge/.github/workflows/reusable-promote.yml@ci-v2
+    with:
+      service-name: inventory-api
+      tag: ${{ inputs.tag }}
+      gitops-repo: dev-forge-tiger/forge-gitops
+      domain: forge.localtest.me
+    secrets:
+      FORGE_APP_CLIENT_ID: ${{ secrets.FORGE_APP_CLIENT_ID }}
+      FORGE_APP_PRIVATE_KEY: ${{ secrets.FORGE_APP_PRIVATE_KEY }}
+    permissions: { contents: read, packages: read }

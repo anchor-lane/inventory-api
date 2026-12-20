@@ -1,0 +1,19 @@
+{{- if .Values.database.enabled }}
+# PostgreSQL for the service. CloudNativePG creates database "app" owned by "app" and the
+# Secret <name>-db-app whose "uri" key the app reads as DATABASE_URL.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: {{ include "service.name" . }}-db
+  labels:
+    {{- include "service.labels" . | nindent 4 }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  instances: {{ .Values.database.instances }}
+  storage:
+    size: {{ .Values.database.storage }}
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { memory: 256Mi }
+{{- end }}

@@ -1,0 +1,83 @@
+# Defaults for inventory-api. The GitOps repo (dev-forge-tiger/forge-gitops,
+# <env>/inventory-api/values.yaml) overrides image.tag, ingress.host, oidc and database
+# per environment; see the service contract, "Helm chart values".
+
+image:
+  repository: ghcr.io/dev-forge-tiger/inventory-api
+  tag: ""                 # git SHA, set by CI in the GitOps repo; defaults to appVersion
+  pullPolicy: IfNotPresent
+
+# GHCR images may be private. The platform copies the read-only pull Secret ghcr-pull into
+# every <team>-dev and <team>-prod namespace (ADR 0011). Set to [] for public images only.
+imagePullSecrets:
+  - name: ghcr-pull
+
+# app.kubernetes.io/part-of
+system: forge
+
+logLevel: info
+
+service:
+  port: 80
+
+ingress:
+  enabled: true
+  host: inventory-api.dev.forge.localtest.me
+  clusterIssuer: forge-local-ca
+
+oidc:
+  issuerUrl: https://keycloak.forge.localtest.me/realms/forge
+  audience: inventory-api    # Keycloak client ID
+
+database:
+  # CloudNativePG Cluster <name>-db. The app reads DATABASE_URL from Secret <name>-db-app (key
+  # uri) and the `migrate` init container applies migrations before the app starts.
+  enabled: true
+  instances: 1
+  storage: 1Gi
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 384Mi
+
+# Release strategy: an Argo Rollouts canary (ADR 0012). There is no traffic router, so the
+# split is by replica count through the Service. Each new version goes through:
+#   1. canaryWeight % of the replicas run the new version (at least one pod);
+#   2. wait `pause` so Prometheus scrapes traffic served by the canary (skipped when empty);
+#   3. analysis: the platform ClusterAnalysisTemplate `analysis.template` checks the canary
+#      pods' 5xx ratio (< 5 %) and p95 latency (< 1 s). The chart passes service-name,
+#      namespace and canary-hash; `analysis.args` sets the template's other args:
+#      interval, count (measurements; template defaults 30s and 3), failure-limit,
+#      rate-window, max-error-ratio, max-p95-seconds. No traffic counts as a pass;
+#   4. promotion to 100 %.
+# A failed analysis aborts the rollout and scales the stable version back up (automatic
+# rollback); Argo CD shows the app Degraded until Git is reverted. The first release of a
+# service has no stable version, so it skips the steps.
+# The defaults suit dev (about 2 minutes per release). Prod overrides them in
+# prod/<name>/values.yaml in the GitOps repo: the first promotion writes `pause: 5m`; for a
+# longer analysis add, for example (10 measurements a minute apart, one failure tolerated):
+#   rollout:
+#     pause: 5m
+#     analysis:
+#       args: { interval: 1m, count: 10, failure-limit: 1 }
+rollout:
+  canaryWeight: 50          # 1..100
+  pause: 30s                # one ServiceMonitor interval; "" to analyse straight away
+  analysis:
+    enabled: true
+    template: forge-http-health
+    args: {}                # string values; args the template does not declare are ignored
+
+autoscaling:
+  enabled: true
+  minReplicas: 1
+  maxReplicas: 3
+  targetCPUUtilizationPercentage: 70
+
+serviceMonitor:
+  enabled: true
+  interval: 30s
