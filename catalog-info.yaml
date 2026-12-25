@@ -4,7 +4,7 @@ metadata:
   name: inventory-api
   description: "inventory-api"
   annotations:
-    github.com/project-slug: dev-forge-tiger/inventory-api
+    github.com/project-slug: anchor-lane/inventory-api
     backstage.io/techdocs-ref: dir:.
     backstage.io/kubernetes-id: inventory-api
     argocd/app-name: inventory-api-dev
@@ -26,7 +26,7 @@ metadata:
   name: inventory-api-api
   description: HTTP API of inventory-api.
   annotations:
-    github.com/project-slug: dev-forge-tiger/inventory-api
+    github.com/project-slug: anchor-lane/inventory-api
 spec:
   type: openapi
   lifecycle: experimental

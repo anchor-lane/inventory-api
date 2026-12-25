@@ -1,9 +1,9 @@
-# Defaults for inventory-api. The GitOps repo (dev-forge-tiger/forge-gitops,
+# Defaults for inventory-api. The GitOps repo (anchor-lane/forge-gitops,
 # <env>/inventory-api/values.yaml) overrides image.tag, ingress.host, oidc and database
 # per environment; see the service contract, "Helm chart values".
 
 image:
-  repository: ghcr.io/dev-forge-tiger/inventory-api
+  repository: ghcr.io/anchor-lane/inventory-api
   tag: ""                 # git SHA, set by CI in the GitOps repo; defaults to appVersion
   pullPolicy: IfNotPresent
 
