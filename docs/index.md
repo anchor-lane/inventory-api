@@ -34,7 +34,7 @@ Keycloak default) and `realm_access.roles` (realm roles).
 | dev | <https://inventory-api.dev.forge.localtest.me> | `platform-dev` |
 | prod | <https://inventory-api.prod.forge.localtest.me> (after the first promotion) | `platform-prod` |
 
-Deployments are driven by Argo CD from `anchor-lane/forge-gitops` (`<env>/inventory-api/`).
+Deployments are driven by Argo CD from `anchor-lane/gitops` (`<env>/inventory-api/`).
 CI writes the image tag to dev after every build on `main`. The `promote` workflow (run it from
 the Actions tab) opens a pull request that puts the image dev runs into prod; merging it releases.
 
