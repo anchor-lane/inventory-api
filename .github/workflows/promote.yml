@@ -1,5 +1,5 @@
 # Opens (or updates) the pull request that promotes this service to prod in
-# dev-forge-tiger/forge-gitops (ADR 0012). Merging that pull request is the release.
+# anchor-lane/forge-gitops (ADR 0012). Merging that pull request is the release.
 # Run it from the Actions tab: "promote" > Run workflow.
 name: promote
 
@@ -14,11 +14,11 @@ on:
 
 jobs:
   promote:
-    uses: MohitSG96/forge/.github/workflows/reusable-promote.yml@ci-v2
+    uses: anchor-lane/anchorlane/.github/workflows/reusable-promote.yml@ci-v2.3
     with:
       service-name: inventory-api
       tag: ${{ inputs.tag }}
-      gitops-repo: dev-forge-tiger/forge-gitops
+      gitops-repo: anchor-lane/forge-gitops
       domain: forge.localtest.me
     secrets:
       FORGE_APP_CLIENT_ID: ${{ secrets.FORGE_APP_CLIENT_ID }}

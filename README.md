@@ -48,8 +48,8 @@ starts.
 ## Deploy
 
 Push to `main`. The CI workflow (`.github/workflows/ci.yml`, the platform's reusable pipeline)
-lints, tests, builds and scans the image, pushes it to `ghcr.io/dev-forge-tiger/inventory-api`,
-signs it and bumps `image.tag` in `dev-forge-tiger/forge-gitops` (`dev/inventory-api/values.yaml`).
+lints, tests, builds and scans the image, pushes it to `ghcr.io/anchor-lane/inventory-api`,
+signs it and bumps `image.tag` in `anchor-lane/forge-gitops` (`dev/inventory-api/values.yaml`).
 Argo CD then rolls the Helm chart in `charts/inventory-api/` out to namespace
 `platform-dev` as a canary: <https://inventory-api.dev.forge.localtest.me>.
 
