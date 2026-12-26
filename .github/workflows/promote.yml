@@ -14,13 +14,13 @@ on:
 
 jobs:
   promote:
-    uses: anchor-lane/anchorlane/.github/workflows/reusable-promote.yml@ci-v2.3
+    uses: anchor-lane/anchorlane/.github/workflows/reusable-promote.yml@ci-v2.4
     with:
       service-name: inventory-api
       tag: ${{ inputs.tag }}
       gitops-repo: anchor-lane/gitops
-      domain: forge.localtest.me
+      domain: anchor.localtest.me
     secrets:
-      FORGE_APP_CLIENT_ID: ${{ secrets.FORGE_APP_CLIENT_ID }}
-      FORGE_APP_PRIVATE_KEY: ${{ secrets.FORGE_APP_PRIVATE_KEY }}
+      ANCHOR_APP_CLIENT_ID: ${{ secrets.ANCHOR_APP_CLIENT_ID }}
+      ANCHOR_APP_PRIVATE_KEY: ${{ secrets.ANCHOR_APP_PRIVATE_KEY }}
     permissions: { contents: read, packages: read }
