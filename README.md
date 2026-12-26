@@ -2,7 +2,7 @@
 
 inventory-api
 
-A FastAPI service on Python 3.12 and PostgreSQL, created from the Forge `fastapi-service` golden
+A FastAPI service on Python 3.12 and PostgreSQL, created from the Anchorlane `fastapi-service` golden
 path. Owner: `platform`. Docs: TechDocs in the portal (`docs/`).
 
 ## Run locally
@@ -13,7 +13,7 @@ can reach (e.g. `podman run -d -p 5432:5432 -e POSTGRES_PASSWORD=dev postgres:18
 ```sh
 uv sync                      # creates .venv from uv.lock
 export DATABASE_URL=postgresql://postgres:dev@localhost:5432/postgres
-export OIDC_ISSUER_URL=https://keycloak.forge.localtest.me/realms/forge
+export OIDC_ISSUER_URL=https://keycloak.anchor.localtest.me/realms/anchor
 export OIDC_AUDIENCE=inventory-api
 uv run alembic upgrade head
 uv run uvicorn app.main:create_app --factory --reload --port 8080
@@ -51,7 +51,7 @@ Push to `main`. The CI workflow (`.github/workflows/ci.yml`, the platform's reus
 lints, tests, builds and scans the image, pushes it to `ghcr.io/anchor-lane/inventory-api`,
 signs it and bumps `image.tag` in `anchor-lane/gitops` (`dev/inventory-api/values.yaml`).
 Argo CD then rolls the Helm chart in `charts/inventory-api/` out to namespace
-`platform-dev` as a canary: <https://inventory-api.dev.forge.localtest.me>.
+`platform-dev` as a canary: <https://inventory-api.dev.anchor.localtest.me>.
 
 To release to prod run the `promote` workflow (Actions tab, optionally with an image tag) and
 merge the pull request it opens in the GitOps repo.
@@ -70,5 +70,5 @@ merge the pull request it opens in the GitOps repo.
 | `charts/inventory-api/` | Helm chart: Argo Rollouts canary, Service, Ingress, HPA, ServiceMonitor, CloudNativePG cluster |
 | `tests/` | pytest with FastAPI's TestClient |
 
-The service follows the Forge service contract (ports, probes, metrics, auth, labels); keep
+The service follows the Anchorlane service contract (ports, probes, metrics, auth, labels); keep
 those parts as they are so the platform's dashboards, probes, canary checks and SSO keep working.

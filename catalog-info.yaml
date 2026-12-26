@@ -11,13 +11,13 @@ metadata:
     grafana/dashboard-selector: "tags @> 'inventory-api'"
   tags: [python, fastapi]
   links:
-    - url: https://inventory-api.dev.forge.localtest.me/docs
+    - url: https://inventory-api.dev.anchor.localtest.me/docs
       title: API docs (dev)
 spec:
   type: service
   lifecycle: experimental
   owner: group:platform
-  system: forge
+  system: anchor
   providesApis: [inventory-api-api]
 ---
 apiVersion: backstage.io/v1alpha1
@@ -31,6 +31,6 @@ spec:
   type: openapi
   lifecycle: experimental
   owner: group:platform
-  system: forge
+  system: anchor
   definition:
     $text: ./openapi.json

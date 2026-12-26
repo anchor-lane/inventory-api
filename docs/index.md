@@ -2,8 +2,8 @@
 
 inventory-api
 
-Created from the Forge `fastapi-service` golden path. Owned by `platform`, part of the
-`forge` system.
+Created from the Anchorlane `fastapi-service` golden path. Owned by `platform`, part of the
+`anchor` system.
 
 ## Endpoints
 
@@ -20,7 +20,7 @@ Errors use FastAPI's shape, `{"detail": ...}`; an invalid body is a 422.
 
 ## Authentication
 
-Send a Keycloak access token from realm `forge` as `Authorization: Bearer <token>`. The service
+Send a Keycloak access token from realm `anchor` as `Authorization: Bearer <token>`. The service
 checks the signature against the realm JWKS, the issuer, the expiry, and that the token was
 issued for client `inventory-api` (`aud` contains it, or `azp` equals it).
 
@@ -31,8 +31,8 @@ Keycloak default) and `realm_access.roles` (realm roles).
 
 | Environment | URL | Namespace |
 |---|---|---|
-| dev | <https://inventory-api.dev.forge.localtest.me> | `platform-dev` |
-| prod | <https://inventory-api.prod.forge.localtest.me> (after the first promotion) | `platform-prod` |
+| dev | <https://inventory-api.dev.anchor.localtest.me> | `platform-dev` |
+| prod | <https://inventory-api.prod.anchor.localtest.me> (after the first promotion) | `platform-prod` |
 
 Deployments are driven by Argo CD from `anchor-lane/gitops` (`<env>/inventory-api/`).
 CI writes the image tag to dev after every build on `main`. The `promote` workflow (run it from
